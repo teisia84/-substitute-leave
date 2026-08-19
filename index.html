@@ -10,58 +10,261 @@
   <link rel="manifest" href="manifest.webmanifest" />
   <title>대체휴무 계산기</title>
   <style>
-    :root{--bg:#f5f5f7;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#007aff;--danger:#d70015;--ok:#16863a}
-    *{box-sizing:border-box} body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans KR",Arial,sans-serif;background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-    .app{max-width:760px;margin:0 auto;padding:18px 14px 30px}.top{display:flex;justify-content:space-between;align-items:end;margin:4px 2px 14px}.top h1{font-size:28px;margin:0}.sub{font-size:13px;color:var(--muted)}
-    .summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}.big{font-size:30px;font-weight:750;margin-top:4px}.label{font-size:13px;color:var(--muted)}
-    .calendar-card{padding:12px}.cal-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px}.cal-head button,.ghost{border:0;background:#eef2f7;border-radius:12px;padding:9px 12px;font-size:16px}.month{font-size:18px;font-weight:700}
-    .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.dow div{text-align:center;font-size:12px;color:var(--muted);padding:4px}.day{min-height:62px;border:0;border-radius:12px;background:#f8fafc;text-align:left;padding:7px;position:relative}.day.other{opacity:.35}.day.today{outline:2px solid #a9d0ff}.day.has{background:#eaf4ff}.day.expired{background:#fff0f0}.num{font-size:14px}.badge{position:absolute;left:7px;bottom:6px;font-size:11px;font-weight:700;color:var(--accent)}
-    .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.primary,.danger{border:0;border-radius:15px;padding:14px 12px;font-size:16px;font-weight:700}.primary{background:var(--accent);color:white}.danger{background:#111827;color:white}.section{margin-top:12px}.section h2{font-size:17px;margin:0 0 10px}.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.small{font-size:12px;color:var(--muted);margin-top:3px}.amt{font-weight:700;white-space:nowrap}.expired-text{color:var(--danger)}
-    dialog{border:0;border-radius:22px;width:min(92vw,420px);padding:0;box-shadow:0 20px 60px rgba(0,0,0,.2)}dialog::backdrop{background:rgba(0,0,0,.35)}.dlg{padding:20px}.dlg h3{margin:0 0 6px}.dlg p{color:var(--muted);font-size:13px;margin:0 0 14px}.input{width:100%;font-size:18px;padding:13px;border:1px solid var(--line);border-radius:12px}.dlg-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}.secondary{border:0;border-radius:12px;padding:12px;background:#edf0f4;font-weight:700}.confirm{border:0;border-radius:12px;padding:12px;background:var(--accent);color:#fff;font-weight:700}.note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
+    :root{--bg:#f5f5f7;--card:#fff;--text:#111827;--muted:#6b7280;--line:#e5e7eb;--accent:#007aff;--danger:#d70015}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Noto Sans KR",Arial,sans-serif;background:var(--bg);color:var(--text);padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+    .app{max-width:760px;margin:0 auto;padding:18px 14px 30px}
+    .top{display:flex;justify-content:space-between;align-items:end;margin:4px 2px 14px}
+    .top h1{font-size:28px;margin:0}
+    .sub{font-size:13px;color:var(--muted)}
+    .summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+    .card{background:var(--card);border-radius:18px;padding:16px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+    .big{font-size:30px;font-weight:750;margin-top:4px}
+    .label{font-size:13px;color:var(--muted)}
+    .calendar-card{padding:12px}
+    .cal-head{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px}
+    .cal-head button,.ghost{border:0;background:#eef2f7;border-radius:12px;padding:9px 12px;font-size:16px}
+    .month{font-size:18px;font-weight:700}
+    .dow,.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+    .dow div{text-align:center;font-size:12px;color:var(--muted);padding:4px}
+    .day{min-height:62px;border:0;border-radius:12px;background:#f8fafc;text-align:left;padding:7px;position:relative}
+    .day.other{opacity:.35}
+    .day.today{outline:2px solid #a9d0ff}
+    .day.has{background:#dcebff}
+    .num{font-size:14px}
+    .badge{position:absolute;left:7px;bottom:6px;font-size:11px;font-weight:700;color:var(--accent)}
+    .actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+    .danger{border:0;border-radius:15px;padding:14px 12px;font-size:16px;font-weight:700;background:#111827;color:white}
+    .section{margin-top:12px}
+    .section h2{font-size:17px;margin:0 0 10px}
+    .row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+    .row:last-child{border:0}
+    .small{font-size:12px;color:var(--muted);margin-top:3px}
+    .amt{font-weight:700;white-space:nowrap}
+    .expired-text{color:var(--danger)}
+    dialog{border:0;border-radius:22px;width:min(92vw,420px);padding:0;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+    dialog::backdrop{background:rgba(0,0,0,.35)}
+    .dlg{padding:20px}
+    .dlg h3{margin:0 0 6px}
+    .dlg p{color:var(--muted);font-size:13px;margin:0 0 14px}
+    .input{width:100%;font-size:18px;padding:13px;border:1px solid var(--line);border-radius:12px}
+    .dlg-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+    .secondary{border:0;border-radius:12px;padding:12px;background:#edf0f4;font-weight:700}
+    .confirm{border:0;border-radius:12px;padding:12px;background:var(--accent);color:#fff;font-weight:700}
+    .note{font-size:12px;color:var(--muted);line-height:1.5;margin-top:10px}
     @media(max-width:430px){.day{min-height:55px;padding:6px}.badge{font-size:10px;left:5px}.top h1{font-size:25px}}
   </style>
 </head>
 <body>
 <div class="app">
-  <div class="top"><div><h1>대체휴무</h1><div class="sub">6개월 유효 · 오래된 발생분부터 사용</div></div><button class="ghost" id="resetBtn">초기화</button></div>
+  <div class="top">
+    <div>
+      <h1>대체휴무</h1>
+      <div class="sub">날짜 선택 = 1일 발생 · 6개월 유효 · 오래된 발생분부터 사용</div>
+    </div>
+    <button class="ghost" id="resetBtn">초기화</button>
+  </div>
+
   <div class="summary">
     <div class="card"><div class="label">사용 가능</div><div class="big" id="available">0일</div></div>
     <div class="card"><div class="label">30일 이내 소멸 예정</div><div class="big" id="expiring">0일</div></div>
   </div>
+
   <div class="card calendar-card">
-    <div class="cal-head"><button id="prev">‹</button><div class="month" id="monthLabel"></div><button id="next">›</button></div>
+    <div class="cal-head">
+      <button id="prev">‹</button>
+      <div class="month" id="monthLabel"></div>
+      <button id="next">›</button>
+    </div>
     <div class="dow"><div>일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div>토</div></div>
     <div class="grid" id="calendar"></div>
   </div>
+
   <div class="actions">
-    <button class="primary" id="addToday">오늘 발생 등록</button>
     <button class="danger" id="useBtn">대체휴무 사용</button>
   </div>
-  <div class="card section"><h2>발생 내역</h2><div id="ledger"></div><div class="note">달력에서 날짜를 누르면 해당 날짜를 발생일로 등록합니다. 기본 발생량은 1일이며 필요하면 소수 단위로 입력할 수 있습니다.</div></div>
+
+  <div class="card section">
+    <h2>발생 내역</h2>
+    <div id="ledger"></div>
+    <div class="note">
+      휴일에 출근한 날짜를 달력에서 선택하면 대체휴무 1일이 즉시 발생합니다.
+      아직 사용되지 않은 발생일은 같은 날짜를 다시 선택하면 취소됩니다.
+    </div>
+  </div>
 </div>
-<dialog id="addDialog"><div class="dlg"><h3 id="addTitle">대체휴무 발생</h3><p>해당 날짜에 발생한 대체휴무 일수를 입력하세요.</p><input id="addAmount" class="input" type="number" inputmode="decimal" min="0.1" step="0.1" value="1"><div class="dlg-actions"><button class="secondary" data-close="addDialog">취소</button><button class="confirm" id="confirmAdd">등록</button></div></div></dialog>
-<dialog id="useDialog"><div class="dlg"><h3>대체휴무 사용</h3><p id="useHint">사용할 일수를 입력하면 가장 오래된 발생분부터 차감합니다.</p><input id="useAmount" class="input" type="number" inputmode="decimal" min="0.1" step="0.1" value="1"><div class="dlg-actions"><button class="secondary" data-close="useDialog">취소</button><button class="confirm" id="confirmUse">사용</button></div></div></dialog>
+
+<dialog id="useDialog">
+  <div class="dlg">
+    <h3>대체휴무 사용</h3>
+    <p id="useHint">사용할 일수를 입력하면 가장 오래된 발생분부터 차감합니다.</p>
+    <input id="useAmount" class="input" type="number" inputmode="decimal" min="0.1" step="0.1" value="1">
+    <div class="dlg-actions">
+      <button class="secondary" data-close="useDialog">취소</button>
+      <button class="confirm" id="confirmUse">사용</button>
+    </div>
+  </div>
+</dialog>
+
 <script>
-const KEY='subleave-v1';let data=JSON.parse(localStorage.getItem(KEY)||'{"lots":[],"uses":[]}');let view=new Date();view=new Date(view.getFullYear(),view.getMonth(),1);let selectedDate=null;
-const $=id=>document.getElementById(id); const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-function addMonths(date,n){const d=new Date(date+'T00:00:00');const day=d.getDate();d.setMonth(d.getMonth()+n);if(d.getDate()<day)d.setDate(0);return d}
+const KEY='subleave-v2';
+let data=JSON.parse(localStorage.getItem(KEY)||'{"lots":[],"uses":[]}');
+let view=new Date();
+view=new Date(view.getFullYear(),view.getMonth(),1);
+
+const $=id=>document.getElementById(id);
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+function addMonths(date,n){
+  const d=new Date(date+'T00:00:00');
+  const day=d.getDate();
+  d.setMonth(d.getMonth()+n);
+  if(d.getDate()<day)d.setDate(0);
+  return d;
+}
 function expiry(date){return addMonths(date,6)}
-function purge(){const now=new Date();now.setHours(0,0,0,0);data.lots.forEach(x=>{if(!x.expired && x.remaining>0 && expiry(x.date)<now){x.expired=true;x.remaining=0}});save(false)}
-function save(render=true){localStorage.setItem(KEY,JSON.stringify(data));if(render)renderAll()}
-function available(){return data.lots.filter(x=>!x.expired).reduce((s,x)=>s+x.remaining,0)}
-function fmt(n){return (Math.round(n*100)/100).toString().replace(/\.0+$/,'')+'일'}
-function renderSummary(){const now=new Date();now.setHours(0,0,0,0);const limit=new Date(now);limit.setDate(limit.getDate()+30);let soon=0;data.lots.forEach(x=>{if(!x.expired&&x.remaining>0){const e=expiry(x.date);if(e>=now&&e<=limit)soon+=x.remaining}});$('available').textContent=fmt(available());$('expiring').textContent=fmt(soon)}
-function lotsByDate(date){return data.lots.filter(x=>x.date===date&&!x.expired).reduce((s,x)=>s+x.remaining,0)}
-function renderCalendar(){const y=view.getFullYear(),m=view.getMonth();$('monthLabel').textContent=`${y}년 ${m+1}월`;const grid=$('calendar');grid.innerHTML='';const first=new Date(y,m,1);const start=new Date(y,m,1-first.getDay());const today=iso(new Date());for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const ds=iso(d),amt=lotsByDate(ds);const b=document.createElement('button');b.className='day'+(d.getMonth()!=m?' other':'')+(ds===today?' today':'')+(amt>0?' has':'');b.innerHTML=`<span class="num">${d.getDate()}</span>${amt>0?`<span class="badge">${fmt(amt)}</span>`:''}`;b.onclick=()=>openAdd(ds);grid.appendChild(b)}}
-function renderLedger(){const wrap=$('ledger');const rows=[...data.lots].sort((a,b)=>a.date.localeCompare(b.date));if(!rows.length){wrap.innerHTML='<div class="small">등록된 발생 내역이 없습니다.</div>';return}wrap.innerHTML=rows.map(x=>{const e=expiry(x.date);const status=x.expired?'소멸':x.remaining<=0?'사용 완료':`${fmt(x.remaining)} 남음`;return `<div class="row"><div><div>${x.date}</div><div class="small">만료 ${iso(e)} · 최초 ${fmt(x.amount)}</div></div><div class="amt ${x.expired?'expired-text':''}">${status}</div></div>`}).join('')}
-function renderAll(){purgeNoSave();renderSummary();renderCalendar();renderLedger()}
-function purgeNoSave(){const now=new Date();now.setHours(0,0,0,0);let changed=false;data.lots.forEach(x=>{if(!x.expired&&x.remaining>0&&expiry(x.date)<now){x.expired=true;x.remaining=0;changed=true}});if(changed)localStorage.setItem(KEY,JSON.stringify(data))}
-function openAdd(ds){selectedDate=ds;$('addTitle').textContent=`${ds} 발생 등록`;$('addAmount').value='1';$('addDialog').showModal()}
-$('confirmAdd').onclick=()=>{const a=parseFloat($('addAmount').value);if(!(a>0))return alert('발생 일수를 입력하세요.');data.lots.push({id:crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random(),date:selectedDate,amount:a,remaining:a,expired:false});$('addDialog').close();save()}
-$('useBtn').onclick=()=>{$('useHint').textContent=`현재 사용 가능 ${fmt(available())}. 오래된 발생분부터 차감합니다.`;$('useAmount').value='1';$('useDialog').showModal()}
-$('confirmUse').onclick=()=>{let need=parseFloat($('useAmount').value);if(!(need>0))return alert('사용 일수를 입력하세요.');const av=available();if(need>av+1e-9)return alert(`사용 가능 일수는 ${fmt(av)}입니다.`);const requested=need;const lots=data.lots.filter(x=>!x.expired&&x.remaining>0).sort((a,b)=>a.date.localeCompare(b.date));const detail=[];for(const x of lots){if(need<=0)break;const take=Math.min(x.remaining,need);x.remaining=Math.round((x.remaining-take)*100)/100;need=Math.round((need-take)*100)/100;detail.push({lotId:x.id,date:x.date,amount:take})}data.uses.push({id:Date.now(),date:iso(new Date()),amount:requested,detail});$('useDialog').close();save()}
-$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderCalendar()};$('next').onclick=()=>{view.setMonth(view.getMonth()+1);renderCalendar()};$('addToday').onclick=()=>openAdd(iso(new Date()));$('resetBtn').onclick=()=>{if(confirm('모든 발생/사용 기록을 삭제할까요?')){data={lots:[],uses:[]};save()}};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');renderAll();
+function save(render=true){
+  localStorage.setItem(KEY,JSON.stringify(data));
+  if(render)renderAll();
+}
+function purgeNoSave(){
+  const now=new Date(); now.setHours(0,0,0,0);
+  let changed=false;
+  data.lots.forEach(x=>{
+    if(!x.expired&&x.remaining>0&&expiry(x.date)<now){
+      x.expired=true;
+      x.remaining=0;
+      changed=true;
+    }
+  });
+  if(changed)localStorage.setItem(KEY,JSON.stringify(data));
+}
+function available(){
+  return data.lots.filter(x=>!x.expired).reduce((s,x)=>s+x.remaining,0);
+}
+function fmt(n){
+  return (Math.round(n*100)/100).toString().replace(/\.0+$/,'')+'일';
+}
+function renderSummary(){
+  const now=new Date(); now.setHours(0,0,0,0);
+  const limit=new Date(now); limit.setDate(limit.getDate()+30);
+  let soon=0;
+  data.lots.forEach(x=>{
+    if(!x.expired&&x.remaining>0){
+      const e=expiry(x.date);
+      if(e>=now&&e<=limit)soon+=x.remaining;
+    }
+  });
+  $('available').textContent=fmt(available());
+  $('expiring').textContent=fmt(soon);
+}
+function activeLotByDate(date){
+  return data.lots.find(x=>x.date===date&&!x.expired&&x.remaining>0);
+}
+function lotsByDate(date){
+  return data.lots.filter(x=>x.date===date&&!x.expired).reduce((s,x)=>s+x.remaining,0);
+}
+function toggleOccurrence(ds){
+  const lot=activeLotByDate(ds);
+  if(lot){
+    // 사용 이력이 없는 1일 발생분만 취소 가능
+    if(Math.abs(lot.remaining-lot.amount)<1e-9 && lot.amount===1){
+      data.lots=data.lots.filter(x=>x.id!==lot.id);
+      save();
+      return;
+    }
+    alert('이미 일부 또는 전부 사용된 발생분은 달력에서 취소할 수 없습니다.');
+    return;
+  }
+  data.lots.push({
+    id:(crypto.randomUUID?crypto.randomUUID():Date.now()+Math.random()),
+    date:ds,
+    amount:1,
+    remaining:1,
+    expired:false
+  });
+  save();
+}
+function renderCalendar(){
+  const y=view.getFullYear(),m=view.getMonth();
+  $('monthLabel').textContent=`${y}년 ${m+1}월`;
+  const grid=$('calendar'); grid.innerHTML='';
+  const first=new Date(y,m,1);
+  const start=new Date(y,m,1-first.getDay());
+  const today=iso(new Date());
+  for(let i=0;i<42;i++){
+    const d=new Date(start); d.setDate(start.getDate()+i);
+    const ds=iso(d),amt=lotsByDate(ds);
+    const b=document.createElement('button');
+    b.className='day'+(d.getMonth()!=m?' other':'')+(ds===today?' today':'')+(amt>0?' has':'');
+    b.innerHTML=`<span class="num">${d.getDate()}</span>${amt>0?`<span class="badge">발생</span>`:''}`;
+    b.onclick=()=>toggleOccurrence(ds);
+    grid.appendChild(b);
+  }
+}
+function renderLedger(){
+  const wrap=$('ledger');
+  const rows=[...data.lots].sort((a,b)=>a.date.localeCompare(b.date));
+  if(!rows.length){
+    wrap.innerHTML='<div class="small">등록된 발생 내역이 없습니다.</div>';
+    return;
+  }
+  wrap.innerHTML=rows.map(x=>{
+    const e=expiry(x.date);
+    const status=x.expired?'소멸':x.remaining<=0?'사용 완료':`${fmt(x.remaining)} 남음`;
+    return `<div class="row">
+      <div>
+        <div>${x.date}</div>
+        <div class="small">만료 ${iso(e)} · 최초 ${fmt(x.amount)}</div>
+      </div>
+      <div class="amt ${x.expired?'expired-text':''}">${status}</div>
+    </div>`;
+  }).join('');
+}
+function renderAll(){
+  purgeNoSave();
+  renderSummary();
+  renderCalendar();
+  renderLedger();
+}
+
+$('useBtn').onclick=()=>{
+  $('useHint').textContent=`현재 사용 가능 ${fmt(available())}. 오래된 발생분부터 차감합니다.`;
+  $('useAmount').value='1';
+  $('useDialog').showModal();
+};
+$('confirmUse').onclick=()=>{
+  let need=parseFloat($('useAmount').value);
+  if(!(need>0))return alert('사용 일수를 입력하세요.');
+  const av=available();
+  if(need>av+1e-9)return alert(`사용 가능 일수는 ${fmt(av)}입니다.`);
+  const requested=need;
+  const lots=data.lots.filter(x=>!x.expired&&x.remaining>0).sort((a,b)=>a.date.localeCompare(b.date));
+  const detail=[];
+  for(const x of lots){
+    if(need<=0)break;
+    const take=Math.min(x.remaining,need);
+    x.remaining=Math.round((x.remaining-take)*100)/100;
+    need=Math.round((need-take)*100)/100;
+    detail.push({lotId:x.id,date:x.date,amount:take});
+  }
+  data.uses.push({id:Date.now(),date:iso(new Date()),amount:requested,detail});
+  $('useDialog').close();
+  save();
+};
+
+$('prev').onclick=()=>{view.setMonth(view.getMonth()-1);renderCalendar()};
+$('next').onclick=()=>{view.setMonth(view.getMonth()+1);renderCalendar()};
+$('resetBtn').onclick=()=>{
+  if(confirm('모든 발생/사용 기록을 삭제할까요?')){
+    data={lots:[],uses:[]};
+    save();
+  }
+};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js');
+renderAll();
 </script>
 </body>
 </html>
