@@ -1,0 +1,9 @@
+{
+  "name":"대체휴무 계산기",
+  "short_name":"대체휴무",
+  "start_url":"./index.html",
+  "display":"standalone",
+  "background_color":"#f5f5f7",
+  "theme_color":"#f5f5f7",
+  "lang":"ko-KR"
+}
